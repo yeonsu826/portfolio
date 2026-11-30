@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <title>3D 모델 포스터 만들기</title>
+    <style>
+      body {
+        margin: 24px;
+        font: 13px/1.6 system-ui, sans-serif;
+        background: #1d1e1c;
+        color: #f3efe6;
+      }
+      #posters {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 14px;
+        margin-top: 16px;
+      }
+      figure {
+        margin: 0;
+      }
+      figure img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        background: radial-gradient(120% 95% at 50% 30%, #fbf8f1 0%, #ece6db 58%, #d8cfc0 100%);
+      }
+    </style>
+  </head>
+  <body>
+    <p id="status">Rendering…</p>
+    <div id="posters"></div>
+    <script type="module" src="./model-posters.ts"></script>
+  </body>
+</html>

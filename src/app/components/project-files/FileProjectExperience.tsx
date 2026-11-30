@@ -14,6 +14,9 @@ import { Readme } from "../Readme";
 import { projectDescriptions } from "./projectDescriptions";
 import { VIMEO_VIDEOS } from "../../data/videos";
 import FileVideoGallery from "./FileVideoGallery";
+import { PROJECT_MODELS, modelPoster } from "../../data/models";
+import ModelViewer from "./model/ModelViewer";
+import { transformFromOrigin } from "./viewerTransform";
 import "./FileProjectExperience.css";
 
 function projectImages(group: PortfolioGroup) {
@@ -36,9 +39,11 @@ function projectImages(group: PortfolioGroup) {
   return [
     ...new Set([
       ...extra,
-      ...group.items.flatMap((item) =>
-        item.galleryImages?.length ? item.galleryImages : [item.thumb],
-      ),
+      ...group.items
+        .filter((item) => !item.hideFromFilePhotos)
+        .flatMap((item) =>
+          item.galleryImages?.length ? item.galleryImages : [item.thumb],
+        ),
     ]),
   ];
 }
@@ -70,15 +75,7 @@ function ImageViewer({
       setIndex((current) => (current + step + images.length) % images.length);
   };
   function originTransform() {
-    const target = image.current?.getBoundingClientRect();
-    const source = origin.getBoundingClientRect();
-    if (!target?.width || !target.height || !source.width || !source.height)
-      return null;
-    const matrix = new DOMMatrixReadOnly(
-      getComputedStyle(origin.parentElement ?? origin).transform,
-    );
-    const angle = (Math.atan2(matrix.b, matrix.a) * 180) / Math.PI;
-    return `translate(${source.x + source.width / 2 - target.x - target.width / 2}px, ${source.y + source.height / 2 - target.y - target.height / 2}px) rotate(${angle}deg) scale(${origin.offsetWidth / target.width}, ${origin.offsetHeight / target.height})`;
+    return image.current ? transformFromOrigin(origin, image.current) : null;
   }
   function reveal() {
     const element = image.current;
@@ -215,12 +212,15 @@ function DraggablePhoto({
   index,
   title,
   boardHeight,
+  model,
   onOpen,
 }: {
   src: string;
   index: number;
   title: string;
   boardHeight: number;
+  /** Name of the 3D model this card opens, if it is a 3D card. */
+  model?: string;
   onOpen: (image: HTMLImageElement) => void;
 }) {
   const [position, setPosition] = useState<Position>(() => ({
@@ -338,7 +338,7 @@ function DraggablePhoto({
   return (
     <button
       ref={photo}
-      className={`archive-photo ${dragging ? "is-dragging" : ""}`}
+      className={`archive-photo ${model ? "is-model" : ""} ${dragging ? "is-dragging" : ""}`}
       style={
         {
           "--photo-x": position.x,
@@ -402,11 +402,20 @@ function DraggablePhoto({
           ),
         }));
       }}
-      aria-label={`${title} — ${index + 1}. ${lang === "ko" ? "드래그로 이동, 클릭으로 확대. 방향키로 위치 이동." : "Drag to move, click to enlarge. Arrow keys reposition."}`}
+      aria-label={
+        model
+          ? `${title} — ${model} 3D. ${lang === "ko" ? "드래그로 이동, 클릭하면 3D로 돌려볼 수 있습니다. 방향키로 위치 이동." : "Drag to move, click to rotate in 3D. Arrow keys reposition."}`
+          : `${title} — ${index + 1}. ${lang === "ko" ? "드래그로 이동, 클릭으로 확대. 방향키로 위치 이동." : "Drag to move, click to enlarge. Arrow keys reposition."}`
+      }
     >
+      {model && (
+        <b className="model-badge" aria-hidden="true">
+          3D
+        </b>
+      )}
       <img
         src={src}
-        alt={`${title} — ${index + 1}`}
+        alt={model ? `${title} — ${model} 3D` : `${title} — ${index + 1}`}
         loading="lazy"
         draggable={false}
         onLoad={(event) => {
@@ -433,6 +442,13 @@ export default function FileProjectExperience({
     index: number;
     origin: HTMLImageElement;
   } | null>(null);
+  const [models] = useState(() =>
+    PROJECT_MODELS.filter((model) => model.groupKey === group.groupKey),
+  );
+  const [modelViewer, setModelViewer] = useState<{
+    index: number;
+    origin: HTMLImageElement;
+  } | null>(null);
 
   const title = t.groups[group.groupKey];
   const description =
@@ -451,17 +467,24 @@ export default function FileProjectExperience({
   const videos = group.items.flatMap((item) => item.videos ?? []);
   const boardHeight = Math.max(
     850,
-    Math.ceil(images.length / 3) * 300 + 550,
+    Math.ceil((models.length + images.length) / 3) * 300 + 550,
     paperHeight + 120,
   );
   useEffect(() => {
-    if (paused || hovering || viewer !== null || images.length < 2) return;
+    if (
+      paused ||
+      hovering ||
+      viewer !== null ||
+      modelViewer !== null ||
+      images.length < 2
+    )
+      return;
     const timer = window.setInterval(() => {
       if (!document.hidden)
         setSlide((current) => (current + 1) % images.length);
     }, 4500);
     return () => window.clearInterval(timer);
-  }, [paused, hovering, viewer, images.length]);
+  }, [paused, hovering, viewer, modelViewer, images.length]);
   const caseStudy =
     group.groupKey === "devPraynoteGroup"
       ? "/gracesea"
@@ -477,6 +500,8 @@ export default function FileProjectExperience({
         <div className="archive-editorial-visual">
           <span className="archive-kicker">
             PROJECT FILE / {String(images.length).padStart(2, "0")} IMAGES
+            {models.length > 0 &&
+              ` · ${String(models.length).padStart(2, "0")} 3D MODELS`}
           </span>
           <h2>{title}</h2>
           <div
@@ -636,12 +661,24 @@ export default function FileProjectExperience({
                 이미지를 드래그해 자유롭게 펼쳐보세요.
                 <br />
                 클릭하면 크게 볼 수 있습니다.
+                {models.length > 0 && (
+                  <>
+                    <br />
+                    3D 표시가 있는 카드는 돌려볼 수 있습니다.
+                  </>
+                )}
               </>
             ) : (
               <>
                 Drag the images to rearrange.
                 <br />
                 Click any image to look closer.
+                {models.length > 0 && (
+                  <>
+                    <br />
+                    Cards marked 3D can be rotated.
+                  </>
+                )}
               </>
             )}
           </p>
@@ -660,11 +697,23 @@ export default function FileProjectExperience({
             )}
             <small>COLLECTED MATERIAL / JEONG YEON SU</small>
           </div>
+          {/* 3D cards come first so they land near the top of long boards. */}
+          {models.map((model, index) => (
+            <DraggablePhoto
+              key={model.id}
+              src={modelPoster(model)}
+              index={index}
+              title={title}
+              boardHeight={boardHeight}
+              model={model.label[lang === "ko" ? "ko" : "en"]}
+              onOpen={(origin) => setModelViewer({ index, origin })}
+            />
+          ))}
           {images.map((src, index) => (
             <DraggablePhoto
               key={src}
               src={src}
-              index={index}
+              index={models.length + index}
               title={title}
               boardHeight={boardHeight}
               onOpen={(origin) => setViewer({ index, origin })}
@@ -710,6 +759,15 @@ export default function FileProjectExperience({
           origin={viewer.origin}
           title={title}
           onClose={() => setViewer(null)}
+        />
+      )}
+      {modelViewer !== null && (
+        <ModelViewer
+          models={models}
+          startIndex={modelViewer.index}
+          origin={modelViewer.origin}
+          title={title}
+          onClose={() => setModelViewer(null)}
         />
       )}
     </article>

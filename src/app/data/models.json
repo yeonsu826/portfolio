@@ -1,0 +1,114 @@
+[
+  {
+    "id": "glasses-01",
+    "groupKey": "glasses",
+    "source": "glb_files/glasses_1.glb",
+    "glassMaterials": ["glasses.001"],
+    "label": {
+      "ko": "안경 01",
+      "en": "Glasses 01"
+    }
+  },
+  {
+    "id": "glasses-02",
+    "groupKey": "glasses",
+    "source": "glb_files/glasses_2.glb",
+    "glassMaterials": ["glasses.002"],
+    "label": {
+      "ko": "안경 02",
+      "en": "Glasses 02"
+    }
+  },
+  {
+    "id": "glasses-03",
+    "groupKey": "glasses",
+    "source": "glb_files/glasses_3.glb",
+    "glassMaterials": ["glasses.003"],
+    "label": {
+      "ko": "안경 03",
+      "en": "Glasses 03"
+    }
+  },
+  {
+    "id": "cafe-space",
+    "groupKey": "cafe",
+    "source": "glb_files/cafe.glb",
+    "textureSize": 1024,
+    "label": {
+      "ko": "카페 공간",
+      "en": "Cafe space"
+    }
+  },
+  {
+    "id": "cafe-coffee-machine",
+    "groupKey": "cafe",
+    "source": "glb_files/coffeemachine.glb",
+    "label": {
+      "ko": "커피 머신",
+      "en": "Coffee machine"
+    }
+  },
+  {
+    "id": "cafe-coffee-grinder",
+    "groupKey": "cafe",
+    "source": "glb_files/coffeegrinder.glb",
+    "label": {
+      "ko": "커피 그라인더",
+      "en": "Coffee grinder"
+    }
+  },
+  {
+    "id": "cafe-hand-drip",
+    "groupKey": "cafe",
+    "source": "glb_files/handdrip.glb",
+    "label": {
+      "ko": "핸드드립 세트",
+      "en": "Hand-drip set"
+    }
+  },
+  {
+    "id": "cafe-kettle",
+    "groupKey": "cafe",
+    "source": "glb_files/kettle.glb",
+    "label": {
+      "ko": "드립 주전자",
+      "en": "Drip kettle"
+    }
+  },
+  {
+    "id": "cafe-coffee-pot",
+    "groupKey": "cafe",
+    "source": "glb_files/coffeepot.glb",
+    "label": {
+      "ko": "커피 포트",
+      "en": "Coffee pot"
+    }
+  },
+  {
+    "id": "cafe-cup",
+    "groupKey": "cafe",
+    "source": "glb_files/disposablecup.glb",
+    "label": {
+      "ko": "일회용 컵",
+      "en": "Disposable cup"
+    }
+  },
+  {
+    "id": "cafe-chair-table",
+    "groupKey": "cafe",
+    "source": "glb_files/chair_table.glb",
+    "label": {
+      "ko": "의자와 테이블",
+      "en": "Chair and table"
+    }
+  },
+  {
+    "id": "cafe-coffee-beans",
+    "groupKey": "cafe",
+    "source": "glb_files/bag.glb",
+    "label": {
+      "ko": "원두 봉투",
+      "en": "Coffee bean bags"
+    }
+  }
+]

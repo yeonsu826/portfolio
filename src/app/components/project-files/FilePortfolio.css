@@ -353,6 +353,13 @@
   }
 }
 
+/* On screens narrower than a deck file, the file overhangs both sides; keep
+   its title and summary clear of the screen edge. */
+.archive-fan-group-title,
+.archive-fan-group-summary {
+  padding-left: max(0px, calc(var(--deck-file-height) / 2 - 50vw + 10px));
+}
+
 .archive-masthead {
   position: relative;
   display: flex;
@@ -942,6 +949,9 @@
   .mosby-tab-placeholder {
     width: var(--tab-width);
     flex: 1 1 0;
+    /* Same padding as the tabs, so the empty slot is exactly as wide as the
+       selected tab drawn on the front sheet. */
+    padding: 0 5px;
   }
 }
 
@@ -1319,5 +1329,98 @@
   .archive-photo-clip {
     width: 76px;
     height: 26px;
+  }
+}
+
+/* Rows and tabs that wait for a moving file are hidden by class: motion does
+   not reliably apply a visibility style that appears after mount. */
+.mosby-row.is-concealed,
+.mosby-tab.is-concealed {
+  visibility: hidden;
+}
+
+/* Planner-style side tabs. Each one belongs to a file row: it takes the
+   file's colour, stands on the file's right edge, and moves with the file.
+   Files further back sit higher, so every tab stays visible. */
+.mosby-files {
+  --side-tab-depth: clamp(24px, 2.7vw, 36px);
+  --side-tab-length: clamp(112px, 11.5vw, 150px);
+  --side-tab-step: calc(var(--side-tab-length) * 0.9);
+}
+
+.mosby-portfolio .mosby-side-tab {
+  position: absolute;
+  /* Row top is slot × row height; this lands the tab at slot × step. */
+  top: calc(
+    var(--tab-height) - 1px + var(--slot, 0) *
+      (var(--side-tab-step) - var(--row-height))
+  );
+  left: 100%;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: var(--side-tab-depth);
+  height: var(--side-tab-length);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--side-ink, var(--row-ink, #f8f1e4));
+  transform-origin: 0 50%;
+  transition:
+    top 0.9s cubic-bezier(0.45, 0, 0.2, 1),
+    transform 0.2s ease;
+}
+
+.mosby-side-tab svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  fill: var(--row-color);
+  filter: drop-shadow(2px 1px 3px #00000038);
+}
+
+.mosby-side-tab span {
+  writing-mode: vertical-rl;
+  text-orientation: sideways;
+  font:
+    500 clamp(10px, 0.95vw, 13px) / 1 "Noto Sans KR",
+    sans-serif;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+.mosby-side-tab.is-current span {
+  font-weight: 700;
+}
+
+.mosby-side-tab:not(.is-current):not(:disabled):hover,
+.mosby-side-tab:focus-visible {
+  transform: scaleX(1.12);
+}
+
+.mosby-portfolio .mosby-side-tab:disabled {
+  cursor: default;
+}
+
+.mosby-portfolio .mosby-side-tab:focus-visible {
+  outline-offset: -4px;
+}
+
+/* The file being pulled out carries its own tab on the flying copy. */
+.mosby-row.is-extracting-group > .mosby-side-tab {
+  visibility: hidden;
+}
+
+@media (max-width: 640px) {
+  .mosby-files {
+    --side-tab-depth: 16px;
+    --side-tab-length: 84px;
+  }
+
+  .mosby-side-tab span {
+    font-size: 7px;
+    letter-spacing: 0.02em;
   }
 }

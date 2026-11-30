@@ -37,6 +37,7 @@ import {
   tabNames,
   tabColors,
   rowTabWidth,
+  sideIndexLabels,
   type FileRow,
 } from "./projectFileData";
 
@@ -105,6 +106,15 @@ function MainProjectCoverIndex({
   );
 }
 
+/** The top tab's outline turned to stand on a file's right edge. */
+function SideTabShape() {
+  return (
+    <svg viewBox="0 0 40 240" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 0 C0 24 40 23 40 52 V188 C40 217 0 216 0 240 Z" />
+    </svg>
+  );
+}
+
 function FlyingFileCard({
   flight,
   onShift,
@@ -120,6 +130,7 @@ function FlyingFileCard({
   const coverControls = useAnimationControls();
   const [atFront, setAtFront] = useState(false);
   const [opening, setOpening] = useState(false);
+  const { lang } = useLang();
   const item = fileRows[flight.row];
   const color = flight.sameGroup
     ? (tabColors[flight.key] ?? item.color)
@@ -239,6 +250,8 @@ function FlyingFileCard({
           "--flight-color": color,
           "--flight-tab-slot": item.keys.findIndex((key) => key === flight.key),
           "--flight-tab-count": item.keys.length,
+          // Side tab height: where the file sat in the stack, then the front.
+          "--slot": atFront ? fileRows.length - 1 : (flight.depth - 2) / 2,
         } as CSSProperties
       }
     >
@@ -268,6 +281,12 @@ function FlyingFileCard({
               </span>
             ))}
         </div>
+        {!flight.sameGroup && (
+          <span className="mosby-side-tab" aria-hidden="true">
+            <SideTabShape />
+            <span>{sideIndexLabels[item.id][lang === "ko" ? "ko" : "en"]}</span>
+          </span>
+        )}
       </div>
       <motion.div
         className={`mosby-flight-cover ${carryMainIndex && opening ? "has-main-index" : ""}`}
@@ -659,6 +678,10 @@ function FileArchive() {
       pageTurn?.key === key && fileRows[pageTurn.row].id === item.id;
     const isReturning =
       returningTab?.key === key && returningTab.row === item.id;
+    const concealed =
+      pageTurning ||
+      mainTurning ||
+      (!!flight?.sameGroup && !flight.revealing && flight.key === key);
     return (
       <motion.button
         key={key}
@@ -676,15 +699,11 @@ function FileArchive() {
             busy.current = false;
           }
         }}
-        className={`mosby-tab ${activeKey === key ? "is-selected-project" : ""}`}
+        // Hidden with a class: motion does not reliably apply a visibility
+        // style that appears after mount, which let tabs show too early.
+        className={`mosby-tab ${activeKey === key ? "is-selected-project" : ""} ${concealed ? "is-concealed" : ""}`}
         style={
           {
-            visibility:
-              pageTurning ||
-              mainTurning ||
-              (flight?.sameGroup && !flight.revealing && flight.key === key)
-                ? "hidden"
-                : undefined,
             "--tab-color": tabColors[key] ?? item.color,
             "--tab-ink": key === "devARContentGroup" ? "#161714" : "#f8f1e4",
           } as CSSProperties
@@ -712,6 +731,52 @@ function FileArchive() {
       </motion.button>
     );
   }
+  /**
+   * Planner-style tab on the right edge of a file. It lives inside the file's
+   * row, so it shares the file's colour and moves with it when files reorder.
+   */
+  function renderSideTab(item: FileRow, current: boolean, ink: string) {
+    const index = fileRows.indexOf(item);
+    const label = sideIndexLabels[item.id][lang === "ko" ? "ko" : "en"];
+    return (
+      <button
+        className={`mosby-side-tab ${current ? "is-current" : ""}`}
+        style={{ "--side-ink": ink } as CSSProperties}
+        aria-label={
+          lang === "ko" ? `${label} 파일로 이동` : `Go to the ${label} file`
+        }
+        aria-current={current ? "true" : undefined}
+        disabled={
+          !!flight ||
+          !!closingCover ||
+          !!pageTurn ||
+          !!returningTab ||
+          !!homeCover ||
+          !!returnDeck ||
+          !!entry
+        }
+        onClick={() => {
+          if (current) {
+            // Already in front: bring the top of the file back into view.
+            cancelOverviewScroll.current?.();
+            if (section.current)
+              cancelOverviewScroll.current = smoothScrollToElement(
+                section.current,
+              );
+            return;
+          }
+          chooseProject(
+            index,
+            frontProjects[item.id] ??
+              (item.id === "all" ? "allProjects" : item.keys[0]),
+          );
+        }}
+      >
+        <SideTabShape />
+        <span>{label}</span>
+      </button>
+    );
+  }
   function renderRow(item: FileRow, maskSelected = false) {
     const isActive = item.id === fileRows[frontRow].id;
     const extracting =
@@ -731,6 +796,13 @@ function FileArchive() {
       : "var(--archive-background)";
     const transferring =
       !!flight && !flight.sameGroup && item.id === fileRows[flight.row].id;
+    // The front slot stays empty until the moving file has arrived there.
+    const concealed =
+      isActive &&
+      ((!!entry && !entry.revealing) ||
+        (!!flight?.shifted && !flight.revealing));
+    const slot = groupOrder.indexOf(fileRows.indexOf(item));
+    const shownKey = isActive ? activeKey : frontProjects[item.id];
     return (
       <motion.div
         key={item.id}
@@ -751,28 +823,23 @@ function FileArchive() {
           },
           opacity: { duration: entry ? 0 : 0.5, delay: 0 },
         }}
-        className={`mosby-row ${isActive ? "is-front-group" : ""} ${extracting ? "is-extracting-group" : ""}`}
+        className={`mosby-row ${isActive ? "is-front-group" : ""} ${extracting ? "is-extracting-group" : ""} ${concealed ? "is-concealed" : ""}`}
         style={
           {
             position: "absolute",
-            top: `calc(${groupOrder.indexOf(fileRows.indexOf(item))} * var(--row-height))`,
+            top: `calc(${slot} * var(--row-height))`,
             left: 0,
             right: 0,
             zIndex: isActive
               ? 11
               : groupOrder.indexOf(fileRows.indexOf(item)) * 2 + 1,
-            visibility:
-              isActive &&
-              ((entry && !entry.revealing) ||
-                (flight?.shifted && !flight.revealing))
-                ? "hidden"
-                : undefined,
             "--behind-cover-color": behindColor,
             "--row-color": isActive
               ? sheetColor
               : (tabColors[frontProjects[item.id]] ?? item.color),
             "--row-ink": isActive ? sheetInk : "#f8f1e4",
             "--tab-width": rowTabWidth(item),
+            "--slot": slot,
           } as CSSProperties
         }
       >
@@ -789,6 +856,11 @@ function FileArchive() {
             ),
           )}
         </div>
+        {renderSideTab(
+          item,
+          item.id === fileRows[activeRow].id,
+          shownKey === "devARContentGroup" ? "#191a18" : "#f8f1e4",
+        )}
       </motion.div>
     );
   }

@@ -138,3 +138,15 @@ export const rowTabWidth = (item: { keys: readonly string[] }) =>
       : item.keys.length === 4
         ? "18%"
         : "22%";
+
+/** Labels for the side index that hangs off the open file, one per group. */
+export const sideIndexLabels: Record<
+  FileRow["id"],
+  { ko: string; en: string }
+> = {
+  all: { ko: "전체 프로젝트", en: "All Projects" },
+  development: { ko: "개발", en: "Development" },
+  design: { ko: "디자인", en: "Design" },
+  independent: { ko: "1인 개발", en: "Independent" },
+  videos: { ko: "영상 작업", en: "Video Work" },
+};

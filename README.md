@@ -76,6 +76,26 @@ npm run build
 미리보기 파일과 `src/app/data/imagePreviews.json`은 함께 관리합니다. 이전 미리보기 중 더 이상 사용하지 않는 파일은 생성 스크립트가 정리합니다.
 기존 포트폴리오와 3D 모델 자료는 해당 주소에서 계속 사용하므로 유지합니다.
 
+## 3D 모델 관리
+
+프로젝트 파일의 사진 보드에는 3D 카드가 함께 놓입니다. 카드를 누르면 확대 창에서 모델을 돌려보고 확대할 수 있습니다.
+모델 목록은 `src/app/data/models.json` 한 곳에서 관리합니다. 각 항목에는 파일 이름(`id`), 들어갈 프로젝트(`groupKey`), 원본 경로(`source`), 한/영 이름(`label`)을 적습니다.
+텍스처가 많은 모델은 `textureSize`로 텍스처 최대 크기를 줄일 수 있습니다. 기본값은 2048입니다.
+
+- 원본 GLB: `public/glb_files/` (수정하지 않음)
+- 웹용 GLB: `public/models/<id>.glb` (메시 압축 Meshopt, 텍스처 WebP)
+- 카드 이미지: `public/models/posters/<id>.webp` (확대 창 첫 화면과 같은 구도)
+- 화면 코드: `src/app/components/project-files/model/`
+
+모델을 추가하거나 교체한 뒤 다음을 실행하세요.
+
+```sh
+npm run optimize:models  # 웹용 GLB 생성 (특정 모델만: npm run optimize:models -- cafe-kettle)
+npm run posters:models   # 안내된 주소를 브라우저로 열면 카드 이미지를 만들고 스스로 종료
+npm run check:files      # 모델 용량(8MB 이하)·압축·카드 이미지 확인
+npm run build
+```
+
 ## 연락처
 
 - 이메일: yeonsu826@gmail.com

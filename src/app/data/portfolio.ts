@@ -15,6 +15,8 @@ export interface PortfolioItem {
   galleryImages?: string[];
   videos?: { src: string; label: string }[];
   isProcess?: boolean;
+  /** Keep the thumbnail out of the project file's photos (the link stays). */
+  hideFromFilePhotos?: boolean;
   link?: string;
   linkLabel?: "github" | "site" | "play" | "video" | "appstore";
 }
@@ -105,6 +107,7 @@ export const PORTFOLIO: PortfolioGroup[] = [
         id: "glass_project_process",
         thumb: asset("images/glass_project_process.png"),
         isProcess: true,
+        hideFromFilePhotos: true,
         link: asset("glasses_project/index.html"),
       },
     ],
@@ -124,6 +127,7 @@ export const PORTFOLIO: PortfolioGroup[] = [
         id: "cafe_project_process",
         thumb: asset("images/cafe_project_process.png"),
         isProcess: true,
+        hideFromFilePhotos: true,
         link: asset("cafe_project/index.html"),
       },
     ],
