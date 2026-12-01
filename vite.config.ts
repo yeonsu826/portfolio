@@ -5,7 +5,7 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 
 export default defineConfig({
-  base: '/portfolio/',
+  base: process.env.VERCEL === '1' ? '/' : '/portfolio/',
   define: {
     'import.meta.env.VITE_VERCEL_ANALYTICS_ENABLED': JSON.stringify(process.env.VERCEL === '1'),
   },
